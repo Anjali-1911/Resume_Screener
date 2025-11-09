@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="flex gap-6">
+  <aside class="w-72">
+    <div class="bg-white p-4 rounded shadow">
+      <h4 class="font-semibold">Recent uploads</h4>
+      <div class="mt-3 space-y-2 text-sm">
+        {% for h in history[:10] %}
+          <div class="flex items-center justify-between">
+            <div>{{ h.filename }}</div>
+            <div class="text-xs px-2 py-1 rounded bg-slate-100">{{ h.match_percent }}%</div>
+          </div>
+        {% else %}
+          <div class="text-slate-500">No uploads yet</div>
+        {% endfor %}
+      </div>
+    </div>
+    <div class="mt-4 bg-white p-4 rounded shadow">
+      <h4 class="font-semibold">Quick Actions</h4>
+      <div class="mt-2">
+        <a href="{{ url_for('home') }}" class="block px-3 py-2 rounded hover:bg-slate-50">Upload new resume</a>
+        <a href="{{ url_for('compare') }}" class="block px-3 py-2 rounded hover:bg-slate-50">Compare resumes</a>
+        <a href="{{ url_for('logout') }}" class="block px-3 py-2 rounded hover:bg-slate-50 text-red-600">Logout</a>
+      </div>
+    </div>
+  </aside>
+
+  <section class="flex-1 space-y-6">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      {% for up in uploads[:3] %}
+        <div class="bg-white p-4 rounded shadow transform hover:-translate-y-1 transition">
+          <div class="flex items-center justify-between">
+            <div class="font-semibold">{{ up.filename }}</div>
+            <div class="text-slate-500 text-sm">{{ up.match_percent }}%</div>
+          </div>
+
+          <div class="mt-3">
+            <div id="chart-{{ loop.index }}" style="height:140px"></div>
+          </div>
+
+          <div class="mt-3 flex gap-2">
+            <a href="{{ url_for('download', rtype='pdf', filename=up.filename) }}" class="text-sm px-3 py-1 border rounded">PDF</a>
+            <a href="{{ url_for('download', rtype='excel', filename=up.filename) }}" class="text-sm px-3 py-1 border rounded">Excel</a>
+            <a href="{{ url_for('result', file_id=up.id) }}" class="text-sm px-3 py-1 bg-indigo-600 text-white rounded">Open</a>
+          </div>
+        </div>
+      {% else %}
+        <div class="bg-white p-4 rounded shadow">No processed uploads yet</div>
+      {% endfor %}
+    </div>
+
+    <div class="bg-white p-4 rounded shadow">
+      <h3 class="font-semibold mb-3">All uploads</h3>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="text-left">
+              <th>File</th>
+              <th>Match</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for up in uploads %}
+              <tr class="border-t">
+                <td class="py-2">{{ up.filename }}</td>
+                <td>{{ up.match_percent }}%</td>
+                <td>
+                  <a href="{{ url_for('result', file_id=up.id) }}" class="text-blue-600">View</a> |
+                  <a href="{{ url_for('download', rtype='pdf', filename=up.filename) }}" class="text-green-600">PDF</a> |
+                  <a href="{{ url_for('download', rtype='excel', filename=up.filename) }}" class="text-orange-600">Excel</a>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script src="https://cdn.plot.ly/plotly-2.24.1.min.js"></script>
+<script>
+  const uploads = {{ uploads|tojson }};
+  const colors = {{ colors|tojson }};
+  uploads.slice(0,3).forEach((u,i)=>{
+    const data = [{
+      values: [u.match_percent, Math.max(0,100-u.match_percent)],
+      labels: ['Matched', 'Remaining'],
+      hole: .5,
+      type: 'pie',
+      marker: {colors: [colors[i], 'rgba(220,220,220,0.5)']}
+    }];
+    Plotly.newPlot('chart-'+(i+1), data, {displayModeBar:false, margin:{t:0,b:0,l:0,r:0}});
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+  <div class="space-y-6">
+    <h1 class="text-4xl font-extrabold">Upload your resume — get instant insights</h1>
+    <p class="text-slate-600">Smart matching, missing skills, downloadable reports and AI improvement tips. Designed for
+      hiring managers & candidates.</p>
+    <form action="{{ url_for('upload') }}" method="post" enctype="multipart/form-data" class="space-y-4">
+      <div>
+        <label class="block text-sm font-medium text-slate-700">Resume (PDF / DOCX / TXT)</label>
+        <input name="resume" type="file" required
+          class="mt-1 block w-full text-sm text-slate-500 file:bg-white file:border file:rounded file:py-2 file:px-3">
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-slate-700">Job profiles (optional) — pick one or more</label>
+        <select name="job_key" multiple size="5" class="mt-1 block w-full border rounded p-2 bg-white">
+          {% for key, name in roles.items() %}
+          <option value="{{ key }}">{{ name }}</option>
+          {% endfor %}
+        </select>
+        <p class="text-xs text-slate-500 mt-1">Hold Ctrl/Cmd to select multiple roles. When multiple roles are chosen,
+          the system aggregates required skills.</p>
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-slate-700">Aggregation mode</label>
+        <select name="agg_mode" class="mt-1 block w-full border rounded p-2 bg-white">
+          <option value="union">Union (recommended)</option>
+          <option value="intersection">Intersection (strict)</option>
+        </select>
+      </div>
+      <div class="flex gap-3">
+        <button class="px-4 py-2 bg-indigo-600 text-white rounded">Upload & Analyze</button>
+        <a href="/dashboard" class="px-4 py-2 border rounded">Open Dashboard</a>
+      </div>
+    </form>
+  </div>
+  <div class="bg-white p-6 rounded shadow">
+    <h3 class="font-semibold mb-2">Why choose this tool?</h3>
+    <ul class="text-sm space-y-2 text-slate-600">
+      <li>• Accurate skill matching using fuzzy and phrase matching</li>
+      <li>• Non-blocking background processing</li>
+      <li>• Downloadable PDF/Excel reports</li>
+      <li>• Clean, responsive UI with Tailwind</li>
+    </ul>
+  </div>
+</div>
+{% endblock %}
